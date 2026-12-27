@@ -16,7 +16,7 @@ function main(): void {
     const text = buf.toString('utf8');
     const lines = text.split('\n');
     // The file ends with LF, so the last element after split is ''.
-    lines.pop();
+    if (lines.length > 0 && lines[lines.length - 1] === '') lines.pop();
 
     const seen = new Set<string>();
     const kept: string[] = [];
@@ -30,13 +30,12 @@ function main(): void {
       }
     }
     // kept[0..k) contains lines in reverse order of last occurrence;
-    // reverse to get correct order
-    let out = '';
-    for (let i = k - 1; i >= 0; i--) {
-      out += kept[i];
-      out += '\n';
-    }
+    // reverse to get the order of their last places, then join once
+    kept.length = k;
+    kept.reverse();
+    const out = kept.length > 0 ? kept.join('\n') + '\n' : '';
     fs.writeFileSync(outputPath, out, { mode: 0o644 });
+    fs.chmodSync(outputPath, 0o644);
   }
 }
 
